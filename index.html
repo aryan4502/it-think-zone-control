@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Think Zone — Website Control Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.16), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(249, 115, 22, 0.14), transparent 40%),
+                #0b1020;
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 32px 16px 64px;
+        }
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7c3aed, #f97316);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+        }
+        .brand h1 { font-size: 20px; font-weight: 800; }
+        .brand p { font-size: 13px; color: #94a3b8; }
+        .conn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            font-size: 12px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .conn-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f59e0b;
+        }
+        .conn-dot.ok { background: #22c55e; }
+        .conn-dot.err { background: #ef4444; }
+
+        .card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 20px;
+            padding: 28px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Master Toggle Card */
+        .toggle-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .status-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .status-badge.online {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+        .status-badge.offline {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .status-badge.online .status-dot { box-shadow: 0 0 10px #22c55e; }
+        .status-badge.offline .status-dot { box-shadow: 0 0 10px #ef4444; }
+        .status-title { font-size: 24px; font-weight: 800; }
+        .status-meta { font-size: 13px; color: #94a3b8; }
+
+        /* Big Switch */
+        .switch-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .switch-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+        .switch-label.active-on { color: #86efac; }
+        .switch-label.active-off { color: #fca5a5; }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 84px;
+            height: 44px;
+            flex-shrink: 0;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #ef4444;
+            border-radius: 999px;
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 18px rgba(239, 68, 68, 0.35);
+        }
+        .slider::before {
+            content: "";
+            position: absolute;
+            height: 34px;
+            width: 34px;
+            left: 5px;
+            bottom: 5px;
+            background: #ffffff;
+            border-radius: 50%;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+        .switch input:checked + .slider {
+            background: #22c55e;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2), 0 0 18px rgba(34, 197, 94, 0.4);
+        }
+        .switch input:checked + .slider::before {
+            transform: translateX(40px);
+        }
+        .switch input:disabled + .slider {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Grid for Form + Live Preview */
+        .grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 860px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .card h2 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .card .hint {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(30, 41, 59, 0.8);
+            color: #f8fafc;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #8b5cf6;
+        }
+        .form-group textarea {
+            min-height: 82px;
+            resize: vertical;
+        }
+        .btn-save {
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+        .btn-save:hover { opacity: 0.94; transform: translateY(-1px); }
+        .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Preview Box */
+        .preview-stage {
+            border-radius: 16px;
+            padding: 28px 20px;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.28), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(249, 115, 22, 0.22), transparent 50%),
+                #0b1020;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            text-align: center;
+        }
+        .pv-icon {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 14px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            color: #fca5a5;
+        }
+        .pv-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(124, 58, 237, 0.22);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            color: #ddd6fe;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .pv-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .pv-msg {
+            font-size: 13.5px;
+            color: #cbd5e1;
+            line-height: 1.55;
+            margin-bottom: 20px;
+        }
+        .pv-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #f8fafc;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+        .pv-footer {
+            margin-top: 14px;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        /* Notice & Rules */
+        .notice {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 14px;
+            padding: 16px 20px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #fde68a;
+            margin-bottom: 16px;
+        }
+        details {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
+            padding: 14px 20px;
+        }
+        summary {
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        pre {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            color: #93c5fd;
+            font-size: 12.5px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #f8fafc;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 9999;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+        #toast.success { border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
+        #toast.error { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div class="brand-logo">IT</div>
+                <div>
+                    <h1>IT Think Zone — Site Control</h1>
+                    <p>Remote ON / OFF master switch for Knowledge Quill website</p>
+                </div>
+            </div>
+            <div class="conn-pill">
+                <span class="conn-dot" id="connDot"></span>
+                <span id="connText">Connecting to Firebase...</span>
+            </div>
+        </header>
+
+        <!-- Master Toggle -->
+        <div class="card toggle-card">
+            <div class="status-info">
+                <div class="status-badge online" id="statusBadge">
+                    <span class="status-dot"></span>
+                    <span id="statusBadgeText">Loading...</span>
+                </div>
+                <div class="status-title" id="statusTitle">Checking website status...</div>
+                <div class="status-meta" id="statusMeta">Last updated: —</div>
+            </div>
+
+            <div class="switch-wrap">
+                <span class="switch-label" id="labelOff">OFF</span>
+                <label class="switch" aria-label="Toggle website ON or OFF">
+                    <input type="checkbox" id="siteToggle" disabled>
+                    <span class="slider"></span>
+                </label>
+                <span class="switch-label" id="labelOn">ON</span>
+            </div>
+        </div>
+
+        <!-- Settings & Preview -->
+        <div class="grid">
+            <div class="card">
+                <h2>Offline Message & Contact Info</h2>
+                <p class="hint">Visitors see these details whenever the website switch is turned OFF.</p>
+
+                <form id="settingsForm">
+                    <div class="form-group">
+                        <label for="headingInput">Main Heading</label>
+                        <input type="text" id="headingInput" placeholder="Please contact IT Think Zone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="messageInput">Message</label>
+                        <textarea id="messageInput" placeholder="This website is currently offline..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="phoneInput">Phone Number</label>
+                        <input type="text" id="phoneInput" placeholder="+91 8059290641">
+                    </div>
+                    <button type="submit" class="btn-save" id="saveBtn">Save Message & Phone Number</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Live Lock Screen Preview</h2>
+                <p class="hint">How the website looks when switched OFF.</p>
+
+                <div class="preview-stage">
+                    <div class="pv-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <div class="pv-badge">IT Think Zone</div>
+                    <div class="pv-title" id="pvTitle">Please contact IT Think Zone</div>
+                    <div class="pv-msg" id="pvMsg">This website is currently offline. Please reach out to IT Think Zone for assistance or reactivation.</div>
+                    <div class="pv-btn" id="pvPhoneWrap">📞 <span id="pvPhone">+91 8059290641</span></div>
+                    <div class="pv-footer">Managed by IT Think Zone</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="notice">
+            <strong>Important:</strong> Keep <code>it-control.html</code> private — <strong>do NOT upload it</strong> to the client's hosting folder.
+            Also, update <code>js/site-status.js</code> and this file with IT Think Zone's own Firebase project config if you want complete separation from the client's Firebase project.
+        </div>
+
+        <details>
+            <summary>Recommended Firestore Security Rules (Click to view)</summary>
+            <pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /site_settings/status {
+      // Everyone can check if the website is ON or OFF
+      allow read: if true;
+      // Change this to require Firebase Auth UID so only IT Think Zone can toggle
+      allow write: if request.auth != null;
+    }
+    match /enquiries/{docId} {
+      allow create: if true;
+      allow read, update, delete: if true;
+    }
+  }
+}</pre>
+        </details>
+    </div>
+
+    <div id="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Keep this identical to GUARD_FIREBASE_CONFIG in js/site-status.js
+        const GUARD_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBM37mPh3Y-GprFogKUzeKiY69fT8XhSKQ",
+            authDomain: "know-1fb4a.firebaseapp.com",
+            projectId: "know-1fb4a",
+            storageBucket: "know-1fb4a.firebasestorage.app",
+            messagingSenderId: "668721807341",
+            appId: "1:668721807341:web:6b8c0f529418c3c041f1e4"
+        };
+
+        const DEFAULTS = {
+            isOnline: true,
+            brand: "IT Think Zone",
+            heading: "Please contact IT Think Zone",
+            message: "This website is currently offline. Please reach out to IT Think Zone for assistance or reactivation.",
+            phone: "+91 8059290641"
+        };
+
+        const app = initializeApp(GUARD_FIREBASE_CONFIG, "itThinkZoneControl");
+        const db = getFirestore(app);
+        const statusRef = doc(db, "site_settings", "status");
+
+        const connDot = document.getElementById("connDot");
+        const connText = document.getElementById("connText");
+        const statusBadge = document.getElementById("statusBadge");
+        const statusBadgeText = document.getElementById("statusBadgeText");
+        const statusTitle = document.getElementById("statusTitle");
+        const statusMeta = document.getElementById("statusMeta");
+        const siteToggle = document.getElementById("siteToggle");
+        const labelOn = document.getElementById("labelOn");
+        const labelOff = document.getElementById("labelOff");
+
+        const headingInput = document.getElementById("headingInput");
+        const messageInput = document.getElementById("messageInput");
+        const phoneInput = document.getElementById("phoneInput");
+        const settingsForm = document.getElementById("settingsForm");
+        const saveBtn = document.getElementById("saveBtn");
+
+        const pvTitle = document.getElementById("pvTitle");
+        const pvMsg = document.getElementById("pvMsg");
+        const pvPhoneWrap = document.getElementById("pvPhoneWrap");
+        const pvPhone = document.getElementById("pvPhone");
+        const toast = document.getElementById("toast");
+
+        let currentOnline = true;
+        let formPopulatedOnce = false;
+        let toastTimer = null;
+
+        function showToast(msg, type = "success") {
+            toast.textContent = msg;
+            toast.className = `show ${type}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.className = ""; }, 3500);
+        }
+
+        function updatePreview() {
+            const h = headingInput.value.trim() || DEFAULTS.heading;
+            const m = messageInput.value.trim() || DEFAULTS.message;
+            const p = phoneInput.value.trim();
+
+            pvTitle.textContent = h;
+            pvMsg.textContent = m;
+            pvPhoneWrap.style.display = p ? "flex" : "none";
+            pvPhone.textContent = p;
+        }
+
+        function renderStatusUI(isOnline, updatedAt) {
+            currentOnline = isOnline;
+            siteToggle.checked = isOnline;
+            siteToggle.disabled = false;
+
+            if (isOnline) {
+                statusBadge.className = "status-badge online";
+                statusBadgeText.textContent = "Online";
+                statusTitle.textContent = "Website is currently LIVE";
+                labelOn.className = "switch-label active-on";
+                labelOff.className = "switch-label";
+            } else {
+                statusBadge.className = "status-badge offline";
+                statusBadgeText.textContent = "Offline";
+                statusTitle.textContent = "Website is LOCKED (IT Think Zone screen)";
+                labelOn.className = "switch-label";
+                labelOff.className = "switch-label active-off";
+            }
+
+            if (updatedAt) {
+                const formatted = new Date(updatedAt).toLocaleString("en-IN", {
+                    day: "2-digit", month: "short", year: "numeric",
+                    hour: "2-digit", minute: "2-digit", second: "2-digit"
+                });
+                statusMeta.textContent = `Last updated: ${formatted}`;
+            } else {
+                statusMeta.textContent = "Not saved to Firestore yet — toggle or click Save to initialize.";
+            }
+        }
+
+        [headingInput, messageInput, phoneInput].forEach((el) => {
+            el.addEventListener("input", updatePreview);
+        });
+
+        // Real-time sync with Firestore
+        onSnapshot(
+            statusRef,
+            (snap) => {
+                connDot.className = "conn-dot ok";
+                connText.textContent = "Connected to Firebase";
+
+                const data = snap.exists() ? (snap.data() || {}) : {};
+                const isOnline = data.isOnline !== false;
+                renderStatusUI(isOnline, data.updatedAt || null);
+
+                if (!formPopulatedOnce) {
+                    headingInput.value = data.heading ?? DEFAULTS.heading;
+                    messageInput.value = data.message ?? DEFAULTS.message;
+                    phoneInput.value = data.phone ?? DEFAULTS.phone;
+                    formPopulatedOnce = true;
+                    updatePreview();
+                }
+            },
+            (err) => {
+                console.error("Firestore read error:", err);
+                connDot.className = "conn-dot err";
+                connText.textContent = "Firebase Error — Check rules";
+                siteToggle.disabled = true;
+                showToast("Failed to connect to Firestore. Check security rules.", "error");
+            }
+        );
+
+        // Toggle ON / OFF
+        siteToggle.addEventListener("change", async () => {
+            const targetOnline = siteToggle.checked;
+
+            if (!targetOnline && !confirm("Turn the ENTIRE website OFF and show the 'Please contact IT Think Zone' screen?")) {
+                siteToggle.checked = true;
+                return;
+            }
+
+            siteToggle.disabled = true;
+            try {
+                await setDoc(
+                    statusRef,
+                    {
+                        isOnline: targetOnline,
+                        brand: DEFAULTS.brand,
+                        heading: headingInput.value.trim() || DEFAULTS.heading,
+                        message: messageInput.value.trim() || DEFAULTS.message,
+                        phone: phoneInput.value.trim(),
+                        updatedAt: new Date().toISOString()
+                    },
+                    { merge: true }
+                );
+                showToast(
+                    targetOnline ? "Website is now ONLINE (Live)." : "Website is now OFFLINE (Locked).",
+                    "success"
+                );
+            } catch (err) {
+                console.error("Toggle failed:", err);
+                siteToggle.checked = !targetOnline;
+                showToast("Update failed: " + (err.message || "Check Firestore rules"), "error");
+            } finally {
+                siteToggle.disabled = false;
+            }
+        });
+
+        // Save Message & Contact Info without changing ON/OFF state
+        settingsForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving...";
+
+            try {
+                await setDoc(
+                    statusRef,
+                    {
+                        isOnline: currentOnline,
+                        brand: DEFAULTS.brand,
+                        heading: headingInput.value.trim() || DEFAULTS.heading,
+                        message: messageInput.value.trim() || DEFAULTS.message,
+                        phone: phoneInput.value.trim(),
+                        updatedAt: new Date().toISOString()
+                    },
+                    { merge: true }
+                );
+                showToast("Message & phone number saved!", "success");
+            } catch (err) {
+                console.error("Save failed:", err);
+                showToast("Save failed: " + (err.message || "Check Firestore rules"), "error");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save Message & Contact Details";
+            }
+        });
+    </script>
+</body>
+</html>
